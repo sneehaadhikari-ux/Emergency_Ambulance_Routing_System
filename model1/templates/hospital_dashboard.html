@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Hospital Staff{% endblock %}
+{% block heading %}Bed capacity{% endblock %}
+
+{% block nav %}
+<div class="nav-label">Hospital Staff</div>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2><span class="idx">01</span> Hospitals</h2>
+  {% if hospitals %}
+    <table>
+      <tr><th>Hospital</th><th>Available beds</th><th>Update</th></tr>
+      {% for h in hospitals %}
+        <tr>
+          <td>{{ h.name }}</td>
+          <td class="mono">{{ h.available_beds }}</td>
+          <td>
+            <form class="inline" method="POST" action="{{ url_for('hospital_update_capacity') }}">
+              <input type="hidden" name="hospital_id" value="{{ h.hospital_id }}">
+              <input type="number" min="0" name="available_beds" value="{{ h.available_beds }}" style="width:80px; padding:6px 8px; background:var(--panel-raised); border:1px solid var(--border); border-radius:6px; color:var(--text);">
+              <button class="btn secondary" type="submit">Save</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="empty-state">No hospitals registered.</p>
+  {% endif %}
+</div>
+{% endblock %}

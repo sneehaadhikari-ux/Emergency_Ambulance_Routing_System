@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}EARS{% endblock %} — Emergency Ambulance Routing System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">EARS</div>
+      <div class="brand-sub">Dispatch Console</div>
+
+      <div class="user-card">
+        <div class="name">{{ user.name }}</div>
+        <div class="role">{{ user.role.replace('_', ' ') }}</div>
+      </div>
+
+      <div class="nav-group">
+        {% block nav %}{% endblock %}
+      </div>
+
+      <a class="logout-link" href="{{ url_for('logout') }}">&larr; Log out</a>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <h1>{% block heading %}{% endblock %}</h1>
+        <div class="timestamp" id="clock"></div>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="{{ 'error-msg' if category == 'error' else 'success-msg' }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script>
+    function tick() {
+      const el = document.getElementById('clock');
+      if (el) el.textContent = new Date().toLocaleString();
+    }
+    tick();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Driver{% endblock %}
+{% block heading %}Your route{% endblock %}
+
+{% block nav %}
+<div class="nav-label">Driver</div>
+<div class="mono" style="font-size:12px;">License {{ user.license_no }}</div>
+{% endblock %}
+
+{% block content %}
+<div class="grid">
+  <div class="card">
+    <h2><span class="idx">01</span> Active assignment</h2>
+    {% if ambulance %}
+      <p class="mono" style="margin-top:-6px;">Ambulance #{{ ambulance.ambulance_id }} — {{ ambulance.location }}</p>
+      {% if request %}
+        <div class="route-callout">
+          <div class="type">{{ request.emergency_type }}</div>
+          <div class="loc">{{ request.location }}</div>
+          <span class="pill {{ request.status }}">{{ request.status.replace('_',' ') }}</span>
+        </div>
+      {% else %}
+        <p class="empty-state">No active route right now. Standing by.</p>
+      {% endif %}
+    {% else %}
+      <p class="empty-state">No ambulance is currently assigned to you.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2><span class="idx">02</span> Update status</h2>
+    <form class="inline" method="POST" action="{{ url_for('driver_update_status') }}">
+      <div class="field">
+        <label for="status">Current status</label>
+        <select id="status" name="status">
+          <option value="available" {{ 'selected' if user.status=='available' }}>Available</option>
+          <option value="busy" {{ 'selected' if user.status=='busy' }}>Busy</option>
+          <option value="offline" {{ 'selected' if user.status=='offline' }}>Offline</option>
+        </select>
+      </div>
+      <button class="btn" type="submit">Update</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

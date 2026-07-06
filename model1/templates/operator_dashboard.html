@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Operator{% endblock %}
+{% block heading %}Dispatch console{% endblock %}
+
+{% block nav %}
+<div class="nav-label">Operator</div>
+{% endblock %}
+
+{% block content %}
+<div class="grid">
+  <div class="card">
+    <h2><span class="idx">01</span> Log emergency request</h2>
+    <form method="POST" action="{{ url_for('operator_new_request') }}">
+      <div class="field">
+        <label for="location">Location</label>
+        <input type="text" id="location" name="location" placeholder="5th Ave &amp; Main St" required>
+      </div>
+      <div class="field">
+        <label for="emergency_type">Emergency type</label>
+        <input type="text" id="emergency_type" name="emergency_type" placeholder="Cardiac arrest" required>
+      </div>
+      <button class="btn" type="submit">Log request</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2><span class="idx">02</span> Assign ambulance</h2>
+    <form method="POST" action="{{ url_for('operator_assign') }}">
+      <div class="field">
+        <label for="request_id">Request</label>
+        <select id="request_id" name="request_id" required>
+          {% for r in pending_requests %}
+            <option value="{{ r.request_id }}">#{{ r.request_id }} — {{ r.emergency_type }} @ {{ r.location }}</option>
+          {% else %}
+            <option disabled>No pending requests</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="ambulance_id">Ambulance</label>
+        <select id="ambulance_id" name="ambulance_id" required>
+          {% for a in available_ambulances %}
+            <option value="{{ a.ambulance_id }}">#{{ a.ambulance_id }} — {{ a.location }}</option>
+          {% else %}
+            <option disabled>No ambulances available</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn" type="submit">Assign</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="idx">03</span> Fleet monitor</h2>
+  {% if fleet %}
+    <table>
+      <tr><th>Ambulance</th><th>Base</th><th>Status</th><th>Driver</th></tr>
+      {% for a in fleet %}
+        <tr>
+          <td class="mono">#{{ a.ambulance_id }}</td>
+          <td>{{ a.location }}</td>
+          <td><span class="pill {{ a.availability }}">{{ a.availability }}</span></td>
+          <td>{{ a.driver_name or '—' }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="empty-state">No ambulances registered.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2><span class="idx">04</span> All requests</h2>
+  {% if all_requests %}
+    <table>
+      <tr><th>Request</th><th>Type</th><th>Location</th><th>Status</th><th>Ambulance</th><th>Hospital</th></tr>
+      {% for r in all_requests %}
+        <tr>
+          <td class="mono">#{{ r.request_id }}</td>
+          <td>{{ r.emergency_type }}</td>
+          <td>{{ r.location }}</td>
+          <td><span class="pill {{ r.status }}">{{ r.status.replace('_',' ') }}</span></td>
+          <td>{{ ('#' + r.amb_id|string) if r.amb_id else '—' }}</td>
+          <td>{{ r.hospital_name or '—' }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="empty-state">No requests logged yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

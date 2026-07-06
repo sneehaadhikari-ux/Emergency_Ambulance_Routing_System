@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EARS — Log in</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="login-shell">
+    <div class="login-card">
+      <div class="login-eyebrow"><span class="pulse-dot"></span> System online</div>
+      <h1>Emergency Ambulance<br>Routing System</h1>
+      <p class="sub">Sign in to reach the dispatch console.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="error-msg">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('login') }}">
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required>
+        </div>
+        <button class="btn block" type="submit">Log in</button>
+      </form>
+
+      <div class="demo-accounts">
+        admin@ears.com / admin123 — Administrator<br>
+        operator@ears.com / op123 — Operator<br>
+        driver1@ears.com / drv123 — Driver<br>
+        staff@ears.com / staff123 — Hospital Staff
+      </div>
+    </div>
+  </div>
+</body>
+</html>
